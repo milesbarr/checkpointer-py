@@ -1,0 +1,37 @@
+[tool.black]
+line-length = 79
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkpointer"
+version = "1.0.0"
+description = "A lightweight library for application checkpointing in Python."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Miles Barr" }
+]
+keywords = [
+    "application-checkpointing",
+    "checkpoint",
+    "checkpoints",
+    "checkpointer",
+    "checkpointing"
+]
+
+classifiers = [
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent"
+]
+
+[project.urls]
+Homepage = "https://github.com/milesbarr/checkpointer"
+
+[tool.setuptools]
+packages = ["checkpointer"]
