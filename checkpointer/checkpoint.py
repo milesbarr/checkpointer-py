@@ -12,7 +12,7 @@ class CheckpointContext:
     def __init__(
         self,
         adapter: BaseAdapter | Mapping | sqlite3.Connection,
-        id: str,
+        id: Any,
         version: Any = None,
     ):
         if isinstance(adapter, get_origin(Mapping)):
@@ -55,7 +55,7 @@ class CheckpointContext:
 
 def checkpoint(
     adapter: BaseAdapter | Mapping | sqlite3.Connection,
-    id: str,
+    id: Any,
     version: Any = None,
 ) -> CheckpointContext:
     return CheckpointContext(adapter, id, version)
