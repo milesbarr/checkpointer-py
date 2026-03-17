@@ -9,12 +9,12 @@ class BaseAdapter(ABC):
     """Abstract base class for checkpoint storage adapters."""
 
     @staticmethod
-    def hash(value: Any) -> bytes:
+    def hash(value: Any) -> str:
         """Generate a deterministic hash of a value."""
         serialized = json.dumps(
             value, separators=(",", ":"), default=str, sort_keys=True
         )
-        return md5(serialized.encode()).digest()
+        return md5(serialized.encode()).hexdigest()
 
     @abstractmethod
     def exists(self, id: Any, version: Any = None) -> bool:
@@ -25,7 +25,7 @@ class BaseAdapter(ABC):
         """Save a checkpoint."""
 
 
-Mapping = MutableMapping[bytes, bytes]
+Mapping = MutableMapping[str, str]
 
 
 class MappingAdapter(BaseAdapter):
@@ -53,7 +53,7 @@ class SQLiteAdapter(BaseAdapter):
         """Create the checkpoints table if it doesn't exist."""
         self._con.execute(
             f'CREATE TABLE IF NOT EXISTS "{self._table}" '
-            "(id BLOB NOT NULL PRIMARY KEY, version BLOB)"
+            "(id TEXT NOT NULL PRIMARY KEY, version TEXT)"
         )
         self._con.commit()
 
