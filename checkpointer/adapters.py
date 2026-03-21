@@ -26,7 +26,7 @@ class BaseAdapter(ABC):
         """Save a checkpoint."""
 
 
-Mapping = MutableMapping[str, str]
+type Mapping = MutableMapping[str, str]
 
 
 class MappingAdapter(BaseAdapter):
@@ -45,7 +45,9 @@ class MappingAdapter(BaseAdapter):
 class SQLiteAdapter(BaseAdapter):
     """Adapter using SQLite for persistent storage."""
 
-    def __init__(self, con: Any, table: str = "checkpoints") -> None:
+    def __init__(
+        self, con: sqlite3.Connection, table: str = "checkpoints"
+    ) -> None:
         self._con = con
         self._table = table
         self._create_table()
