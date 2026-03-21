@@ -1,7 +1,9 @@
-from typing import Any, get_origin
-import sqlite3
+from typing import Any
 
-from .adapters import BaseAdapter, Mapping, MappingAdapter, SQLiteAdapter
+from .adapters import ADAPTER_REGISTRY
+
+
+type Checkpoints = Any
 
 
 class SkipCheckpoint(Exception):
@@ -9,16 +11,15 @@ class SkipCheckpoint(Exception):
 
 
 class CheckpointContext:
-    def __init__(
-        self,
-        adapter: BaseAdapter | Mapping | sqlite3.Connection,
-        id: Any,
-        version: Any = None,
-    ):
-        if isinstance(adapter, get_origin(Mapping)):
-            adapter = MappingAdapter(adapter)
-        elif isinstance(adapter, sqlite3.Connection):
-            adapter = SQLiteAdapter(adapter)
+    def __init__(self, checkpoints: Checkpoints, id: Any, version: Any = None):
+        for cls, factory in ADAPTER_REGISTRY.items():
+            if isinstance(checkpoints, cls):
+                adapter = factory(checkpoints)
+                break
+        else:
+            raise TypeError(
+                f"unsupported checkpoints type {type(checkpoints).__name__!r}"
+            )
         self._adapter = adapter
         self._id = id
         self._version = version
@@ -54,8 +55,6 @@ class CheckpointContext:
 
 
 def checkpoint(
-    adapter: BaseAdapter | Mapping | sqlite3.Connection,
-    id: Any,
-    version: Any = None,
+    checkpoints: Checkpoints, id: Any, version: Any = None
 ) -> CheckpointContext:
-    return CheckpointContext(adapter, id, version)
+    return CheckpointContext(checkpoints, id, version)

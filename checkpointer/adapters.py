@@ -3,6 +3,7 @@ from collections.abc import MutableMapping
 from hashlib import md5
 from typing import Any
 import json
+import sqlite3
 
 
 class BaseAdapter(ABC):
@@ -74,3 +75,10 @@ class SQLiteAdapter(BaseAdapter):
             (self.hash(id), self.hash(version)),
         )
         self._con.commit()
+
+
+ADAPTER_REGISTRY = {
+    BaseAdapter: lambda adapter: adapter,
+    MutableMapping: lambda mapping: MappingAdapter(mapping),
+    sqlite3.Connection: lambda con: SQLiteAdapter(con),
+}
