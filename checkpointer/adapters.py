@@ -18,11 +18,11 @@ class BaseAdapter(ABC):
         return md5(serialized.encode()).hexdigest()
 
     @abstractmethod
-    def exists(self, id: Any, version: Any = None) -> bool:
+    def exists(self, key: Any, version: Any = None) -> bool:
         """Check if a checkpoint exists."""
 
     @abstractmethod
-    def save(self, id: Any, version: Any = None) -> None:
+    def save(self, key: Any, version: Any = None) -> None:
         """Save a checkpoint."""
 
 
@@ -35,11 +35,11 @@ class MappingAdapter(BaseAdapter):
     def __init__(self, mapping: Mapping) -> None:
         self._mapping = mapping
 
-    def exists(self, id: Any, version: Any = None) -> bool:
-        return self._mapping.get(self.hash(id)) == self.hash(version)
+    def exists(self, key: Any, version: Any = None) -> bool:
+        return self._mapping.get(self.hash(key)) == self.hash(version)
 
-    def save(self, id: Any, version: Any = None) -> None:
-        self._mapping[self.hash(id)] = self.hash(version)
+    def save(self, key: Any, version: Any = None) -> None:
+        self._mapping[self.hash(key)] = self.hash(version)
 
 
 class SQLiteAdapter(BaseAdapter):
@@ -56,25 +56,25 @@ class SQLiteAdapter(BaseAdapter):
         """Create the checkpoints table if it doesn't exist."""
         self._con.execute(
             f'CREATE TABLE IF NOT EXISTS "{self._table}" '
-            "(id TEXT NOT NULL PRIMARY KEY, version TEXT)"
+            "(key TEXT NOT NULL PRIMARY KEY, version TEXT)"
         )
         self._con.commit()
 
-    def exists(self, id: Any, version: Any = None) -> bool:
-        if not id:
-            raise ValueError("id cannot be empty")
+    def exists(self, key: Any, version: Any = None) -> bool:
+        if not key:
+            raise ValueError("key cannot be empty")
         row = self._con.execute(
-            f'SELECT 1 FROM "{self._table}" WHERE id = ? AND version = ?',
-            (self.hash(id), self.hash(version)),
+            f'SELECT 1 FROM "{self._table}" WHERE key = ? AND version = ?',
+            (self.hash(key), self.hash(version)),
         ).fetchone()
         return row is not None
 
-    def save(self, id: Any, version: Any = None) -> None:
-        if not id:
-            raise ValueError("id cannot be empty")
+    def save(self, key: Any, version: Any = None) -> None:
+        if not key:
+            raise ValueError("key cannot be empty")
         self._con.execute(
             f'INSERT OR REPLACE INTO "{self._table}" VALUES (?, ?)',
-            (self.hash(id), self.hash(version)),
+            (self.hash(key), self.hash(version)),
         )
         self._con.commit()
 

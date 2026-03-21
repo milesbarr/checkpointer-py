@@ -11,7 +11,9 @@ class SkipCheckpoint(Exception):
 
 
 class CheckpointContext:
-    def __init__(self, checkpoints: Checkpoints, id: Any, version: Any = None):
+    def __init__(
+        self, checkpoints: Checkpoints, key: Any, version: Any = None
+    ):
         for cls, factory in ADAPTER_REGISTRY.items():
             if isinstance(checkpoints, cls):
                 adapter = factory(checkpoints)
@@ -21,12 +23,12 @@ class CheckpointContext:
                 f"unsupported checkpoints type {type(checkpoints).__name__!r}"
             )
         self._adapter = adapter
-        self._id = id
+        self._key = key
         self._version = version
 
     def exists(self) -> bool:
         """Check whether the checkpoint already exists."""
-        return self._adapter.exists(self._id, self._version)
+        return self._adapter.exists(self._key, self._version)
 
     def skip_if_exists(self) -> None:
         """Skip execution if the checkpoint already exists."""
@@ -35,7 +37,7 @@ class CheckpointContext:
 
     def save(self) -> None:
         """Save the checkpoint."""
-        self._adapter.save(self._id, self._version)
+        self._adapter.save(self._key, self._version)
 
     def __enter__(self) -> "CheckpointContext":
         return self
@@ -55,6 +57,6 @@ class CheckpointContext:
 
 
 def checkpoint(
-    checkpoints: Checkpoints, id: Any, version: Any = None
+    checkpoints: Checkpoints, key: Any, version: Any = None
 ) -> CheckpointContext:
-    return CheckpointContext(checkpoints, id, version)
+    return CheckpointContext(checkpoints, key, version)
