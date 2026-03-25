@@ -1,5 +1,5 @@
 from .checkpoint import (
-    Checkpoints,
+    CheckpointStore,
     SkipCheckpoint,
     CheckpointContext,
     checkpoint,
@@ -7,7 +7,7 @@ from .checkpoint import (
 from .adapters import BaseAdapter, Mapping, MappingAdapter, SQLiteAdapter
 
 __all__ = [
-    "Checkpoints",
+    "CheckpointStore",
     "SkipCheckpoint",
     "CheckpointContext",
     "checkpoint",

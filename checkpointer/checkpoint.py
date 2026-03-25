@@ -3,7 +3,7 @@ from typing import Any
 from .adapters import ADAPTER_REGISTRY
 
 
-type Checkpoints = Any
+type CheckpointStore = Any
 
 
 class SkipCheckpoint(Exception):
@@ -11,16 +11,14 @@ class SkipCheckpoint(Exception):
 
 
 class CheckpointContext:
-    def __init__(
-        self, checkpoints: Checkpoints, key: Any, version: Any = None
-    ):
+    def __init__(self, store: CheckpointStore, key: Any, version: Any = None):
         for cls, factory in ADAPTER_REGISTRY.items():
-            if isinstance(checkpoints, cls):
-                adapter = factory(checkpoints)
+            if isinstance(store, cls):
+                adapter = factory(store)
                 break
         else:
             raise TypeError(
-                f"unsupported checkpoints type {type(checkpoints).__name__!r}"
+                f"unsupported checkpoint store type {type(store).__name__!r}"
             )
         self._adapter = adapter
         self._key = key
@@ -57,6 +55,6 @@ class CheckpointContext:
 
 
 def checkpoint(
-    checkpoints: Checkpoints, key: Any, version: Any = None
+    store: CheckpointStore, key: Any, version: Any = None
 ) -> CheckpointContext:
-    return CheckpointContext(checkpoints, key, version)
+    return CheckpointContext(store, key, version)
