@@ -31,7 +31,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/milesbarr/checkpointer"
+Homepage = "https://github.com/milesbarr/checkpointer-py"
 
 [tool.setuptools]
 packages = ["checkpointer"]

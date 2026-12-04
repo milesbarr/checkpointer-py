@@ -9,14 +9,14 @@ step has already completed.
 Install directly from GitHub:
 
 ```sh
-pip install git+https://github.com/milesbarr/checkpointer@main
+pip install git+https://github.com/milesbarr/checkpointer-py@main
 ```
 
 Or clone the repository and install locally:
 
 ```sh
-git clone https://github.com/milesbarr/checkpointer.git
-cd checkpointer
+git clone https://github.com/milesbarr/checkpointer-py.git
+cd checkpointer-py
 pip install .
 ```
 
